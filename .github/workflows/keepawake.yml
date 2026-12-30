@@ -1,0 +1,22 @@
+name: Keep backend awake
+
+# Pings the Render backend every 10 minutes from about 7:30 AM to 12:30 AM IST
+# (02:00-18:59 UTC), so visitors don't wait ~90s for a cold start.
+# Off overnight to stay well inside Render's free 750 hours a month.
+on:
+  schedule:
+    - cron: "*/10 2-18 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping backend
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 100 https://resumelens-cm11.onrender.com/ || echo "000")
+          echo "Backend answered with HTTP $code"
+        continue-on-error: true

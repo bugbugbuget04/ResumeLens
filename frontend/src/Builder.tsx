@@ -415,7 +415,7 @@ ${templates[template]}
       <nav className="border-b border-stone-200 bg-white px-6 py-4 flex justify-between items-center">
         <button onClick={goHome} className="flex items-center gap-2.5 hover:opacity-80 transition-opacity cursor-pointer">
           <ResumeLensLogo size={32} />
-          <span className="text-lg font-bold text-stone-900">ResumeLens</span>
+          <span className="text-lg font-bold text-stone-900">ResumeLenz</span>
         </button>
         <button onClick={goHome} className="text-stone-500 hover:text-stone-800 text-sm font-semibold transition-all">
           ← Back to Analyzer

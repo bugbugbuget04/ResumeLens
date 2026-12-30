@@ -221,6 +221,13 @@ export default function App() {
     } catch (e) {}
   }, []);
 
+  // Wake the backend as soon as someone opens the site. Render's free tier sleeps
+  // after ~15 idle minutes and takes up to ~90s to start, so this ping starts the
+  // wake-up while the visitor is still choosing their file.
+  useEffect(() => {
+    fetch(`${API}/`, { mode: "no-cors" }).catch(() => {});
+  }, []);
+
   // Auto-verify license key arriving from the Lemon Squeezy receipt/confirmation link.
   // The key is still validated SERVER-SIDE — this just saves the customer from pasting it.
   useEffect(() => {
@@ -526,7 +533,7 @@ ${result.target_roles?.length ? `<h2>Best Fit Roles</h2><p>${result.target_roles
       <nav className="relative z-10 border-b border-stone-200 bg-white px-6 py-4 flex justify-between items-center">
         <button onClick={handleGoHome} className="flex items-center gap-2.5 hover:opacity-80 transition-opacity cursor-pointer">
           <ResumeLensLogo size={32} />
-          <span className="text-lg font-bold text-stone-900">ResumeLens</span>
+          <span className="text-lg font-bold text-stone-900">ResumeLenz</span>
         </button>
         <div className="flex items-center gap-4">
           <a href="/build" className="text-stone-600 hover:text-stone-900 text-sm font-semibold transition-all hidden sm:block">📝 Build Resume</a>
@@ -739,7 +746,7 @@ ${result.target_roles?.length ? `<h2>Best Fit Roles</h2><p>${result.target_roles
 
               <button onClick={handleAnalyze} disabled={!file || loading}
                 className="w-full bg-yellow-400 hover:bg-yellow-500 disabled:opacity-40 text-stone-900 py-4 rounded-xl font-bold text-lg transition-all">
-                {loading ? "⏳ Analyzing your resume… (~40 seconds)" : "Analyze My Resume — It's Free →"}
+                {loading ? "⏳ Analyzing your resume… (usually under a minute, up to 2 if our server is waking up)" : "Analyze My Resume — It's Free →"}
               </button>
               <p className="text-center text-stone-400 text-xs mt-3">🔒 Your resume is never stored</p>
             </div>
@@ -1032,10 +1039,13 @@ ${result.target_roles?.length ? `<h2>Best Fit Roles</h2><p>${result.target_roles
               <div className="bg-white border border-stone-200 rounded-2xl p-6 relative overflow-hidden shadow-sm">
                 <h2 className="font-bold text-stone-900 text-base mb-4">🔑 Keyword Analysis</h2>
                 <div className="blur-sm pointer-events-none flex flex-wrap gap-2">
-                  {["React", "Python", "SQL", "Leadership", "Agile"].map((k) => (
+                  {((result.keyword_analysis?.strong_keywords?.length ? result.keyword_analysis.strong_keywords : ["Keywords", "Skills", "Tools"]) as string[]).slice(0, 6).map((k: string) => (
                     <span key={k} className="bg-stone-100 border border-stone-300 px-3 py-1 rounded-full text-sm text-stone-500">{k}</span>
                   ))}
                 </div>
+                {(result.keyword_analysis?.missing_keywords?.length || 0) > 0 && (
+                  <p className="text-stone-500 text-sm mt-3">{result.keyword_analysis.missing_keywords.length} important keywords are missing from your resume for this role.</p>
+                )}
                 <div className="absolute inset-0 flex items-center justify-center">
                   <button onClick={handleCheckout} className="bg-yellow-400 hover:bg-yellow-500 text-stone-900 px-5 py-2 rounded-lg font-bold text-sm transition-all">🔒 Unlock Keywords — $3.99 →</button>
                 </div>
@@ -1517,7 +1527,7 @@ ${result.target_roles?.length ? `<h2>Best Fit Roles</h2><p>${result.target_roles
           {!feedbackSent ? (
             <>
               <p className="font-bold text-stone-900 text-sm mb-1">How's your experience? 💛</p>
-              <p className="text-stone-500 text-xs mb-3">Your feedback helps us improve ResumeLens</p>
+              <p className="text-stone-500 text-xs mb-3">Your feedback helps us improve ResumeLenz</p>
               <div className="flex gap-1 mb-3">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button key={star} onClick={() => setFeedbackRating(star)}
